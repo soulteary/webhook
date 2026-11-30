@@ -9,7 +9,7 @@ require (
 	github.com/gofiber/fiber/v3 v3.7.0
 	github.com/invopop/yaml v0.3.1
 	github.com/prometheus/client_golang v1.25.0
-	github.com/redis/go-redis/v9 v9.24.0
+	github.com/redis/go-redis/v9 v9.24.1
 	github.com/soulteary/audit-kit/v2 v2.1.8
 	github.com/soulteary/cli-kit v1.9.4
 	github.com/soulteary/health-kit/v4 v4.0.10
