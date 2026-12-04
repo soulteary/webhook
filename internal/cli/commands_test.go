@@ -104,3 +104,44 @@ func TestRunInitForceRestoresPrivatePermissions(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, os.FileMode(0o600), info.Mode().Perm())
 }
+
+func TestRunInitSelectsDefaultPathForYAMLAndJSON(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("WEBHOOK_SECRET", "starter-fixture")
+	for _, format := range []struct{ arg, extension string }{{" YML ", "yaml"}, {"JSON", "json"}} {
+		var stdout, stderr bytes.Buffer
+		require.Zero(t, RunInit([]string{"--format", format.arg}, &stdout, &stderr), stderr.String())
+		path := filepath.Join("hooks", "hooks."+format.extension)
+		var hooks hook.Hooks
+		require.NoError(t, hooks.LoadFromFileStrict(path, true))
+		require.Len(t, hooks, 1)
+		require.Contains(t, stdout.String(), "Created "+path)
+	}
+}
+
+func TestRunInitReportsArgumentAndDestinationErrors(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "existing")
+	require.NoError(t, os.WriteFile(file, []byte("original"), 0o600))
+	for _, tc := range []struct {
+		name string
+		args []string
+		code int
+		text string
+	}{
+		{"unknown option", []string{"--unknown"}, 2, "flag provided but not defined"},
+		{"unsupported format", []string{"--format", "toml"}, 2, "unsupported format"},
+		{"file instead of parent directory", []string{"--force", "--output", filepath.Join(file, "hooks.yaml")}, 1, "cannot create output directory"},
+		{"directory instead of file", []string{"--force", "--output", dir}, 1, "cannot create " + dir},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			require.Equal(t, tc.code, RunInit(tc.args, &stdout, &stderr))
+			require.Empty(t, stdout.String())
+			require.Contains(t, stderr.String(), tc.text)
+		})
+	}
+	data, err := os.ReadFile(file)
+	require.NoError(t, err)
+	require.Equal(t, "original", string(data))
+}
