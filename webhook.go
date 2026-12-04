@@ -24,12 +24,6 @@ import (
 	"github.com/soulteary/webhook/internal/version"
 )
 
-var (
-	signals    chan os.Signal
-	pidFile    *pidfile.PIDFile
-	httpServer *server.Server
-)
-
 //go:embed locales/*.yaml
 var WebhookLocales embed.FS
 
@@ -127,6 +121,13 @@ func main() {
 }
 
 func run(rawArgs []string) int {
+	return runWithShutdown(rawArgs, func(reload, shutdown func(), pid *pidfile.PIDFile) {
+		platform.SetupSignalsWithShutdown(nil, reload, shutdown, pid, nil)
+		select {}
+	})
+}
+
+func runWithShutdown(rawArgs []string, waitForShutdown func(reload, shutdown func(), pid *pidfile.PIDFile)) int {
 	if cli.IsInit(rawArgs) {
 		return cli.RunInit(rawArgs[1:], os.Stdout, os.Stderr)
 	}
@@ -191,6 +192,7 @@ func run(rawArgs []string) int {
 	}
 
 	// Create pidfile
+	var pidFile *pidfile.PIDFile
 	if appFlags.PidPath != "" {
 		var err error
 
@@ -259,7 +261,7 @@ func run(rawArgs []string) int {
 	}
 
 	// 启动服务器
-	httpServer = server.Launch(appFlags, addr, *ln)
+	httpServer := server.Launch(appFlags, addr, *ln)
 
 	// 设置优雅关闭回调
 	shutdownFn := func() {
@@ -299,8 +301,6 @@ func run(rawArgs []string) int {
 	reloadFn := func() {
 		rules.ReloadAllHooksWithOptions(appFlags.AsTemplate, hookLoadOptions)
 	}
-	signals = platform.SetupSignalsWithShutdown(signals, reloadFn, shutdownFn, pidFile, nil)
-
-	// 等待服务器关闭
-	select {}
+	waitForShutdown(reloadFn, shutdownFn, pidFile)
+	return 0
 }

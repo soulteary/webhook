@@ -3,20 +3,29 @@ package main
 import (
 	"encoding/json"
 	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/soulteary/webhook/internal/hook"
 	"github.com/soulteary/webhook/internal/i18n"
 	"github.com/soulteary/webhook/internal/logger"
+	"github.com/soulteary/webhook/internal/pidfile"
 	"github.com/soulteary/webhook/internal/rules"
 	"github.com/soulteary/webhook/internal/version"
 	"github.com/stretchr/testify/require"
 )
 
 func runStartupFixture(t *testing.T, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	return runStartupFixtureWith(t, run, args...)
+}
+
+func runStartupFixtureWith(t *testing.T, runApp func([]string) int, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
 	oldStdout, oldStderr := os.Stdout, os.Stderr
 	oldBundle, oldLanguage := i18n.GLOBAL_BUNDLE, i18n.GLOBAL_LANG
@@ -43,7 +52,7 @@ func runStartupFixture(t *testing.T, args ...string) (code int, stdout, stderr s
 	require.NoError(t, err)
 	defer func() { _ = failure.Close() }()
 	os.Stdout, os.Stderr = out, failure
-	code = run(args)
+	code = runApp(args)
 	output, err := os.ReadFile(out.Name())
 	require.NoError(t, err)
 	diagnostics, err := os.ReadFile(failure.Name())
@@ -112,4 +121,49 @@ func TestStartupReportsAnOccupiedListenerAndLogOpenError(t *testing.T) {
 	require.Equal(t, 1, code)
 	require.Contains(t, stderr, "error opening log file")
 	require.Contains(t, stderr, logDirectory)
+}
+
+func TestDaemonStartupPublishesHooksAndRemovesPIDOnShutdown(t *testing.T) {
+	dir := t.TempDir()
+	hooks := filepath.Join(dir, "hooks.json")
+	pid := filepath.Join(dir, "webhook.pid")
+	command, err := os.Executable()
+	require.NoError(t, err)
+	writeHook := func(id string) {
+		config, err := json.Marshal(hook.Hooks{{ID: id, ExecuteCommand: command}})
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(hooks, config, 0o600))
+	}
+	writeHook("startup-contract")
+	t.Cleanup(func() { rules.RemoveHooks(hooks, false, true, true) })
+	host, port := serverAddress(t)
+	baseURL := "http://" + net.JoinHostPort(host, port)
+	runDaemon := func(args []string) int {
+		return runWithShutdown(args, func(reload, shutdown func(), file *pidfile.PIDFile) {
+			defer shutdown()
+			require.NotNil(t, file)
+			data, err := os.ReadFile(pid)
+			require.NoError(t, err)
+			require.Equal(t, strconv.Itoa(os.Getpid()), string(data))
+			waitForServer(t, baseURL+"/openapi", http.StatusOK, 5*time.Second)
+			require.NotNil(t, rules.MatchLoadedHook("startup-contract"))
+
+			writeHook("reloaded-contract")
+			reload()
+			require.Nil(t, rules.MatchLoadedHook("startup-contract"))
+			require.NotNil(t, rules.MatchLoadedHook("reloaded-contract"))
+		})
+	}
+	code, stdout, stderr := runStartupFixtureWith(t, runDaemon,
+		"-ip", host, "-port", port, "-hooks", hooks, "-profile", "compat",
+		"-pidfile", pid, "-openapi", "-openapi-print")
+	require.Zero(t, code, stderr)
+	var spec struct {
+		Version string                     `json:"openapi"`
+		Paths   map[string]json.RawMessage `json:"paths"`
+	}
+	require.NoError(t, json.NewDecoder(strings.NewReader(stdout)).Decode(&spec))
+	require.Equal(t, "3.0.3", spec.Version)
+	require.Contains(t, spec.Paths, "/hooks/{id}")
+	require.NoFileExists(t, pid)
 }
