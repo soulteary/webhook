@@ -188,31 +188,35 @@ func (rl *RateLimiter) cleanup() {
 	defer ticker.Stop()
 
 	for range ticker.C {
-		rl.mu.Lock()
-		// 简化清理：如果限流器数量过多，清理一部分
-		// 实际实现可以基于最后使用时间
-		if len(rl.ipLimiters) > 1000 {
-			// 清理一半的限流器（简单的策略）
-			count := 0
-			for ip := range rl.ipLimiters {
-				if count >= len(rl.ipLimiters)/2 {
-					break
-				}
-				delete(rl.ipLimiters, ip)
-				count++
+		rl.pruneBuckets()
+	}
+}
+
+func (rl *RateLimiter) pruneBuckets() {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	// 简化清理：如果限流器数量过多，清理一部分
+	// 实际实现可以基于最后使用时间
+	if len(rl.ipLimiters) > 1000 {
+		// 清理一半的限流器（简单的策略）
+		count := 0
+		for ip := range rl.ipLimiters {
+			if count >= len(rl.ipLimiters)/2 {
+				break
 			}
+			delete(rl.ipLimiters, ip)
+			count++
 		}
-		if len(rl.hookLimiters) > 1000 {
-			count := 0
-			for hookID := range rl.hookLimiters {
-				if count >= len(rl.hookLimiters)/2 {
-					break
-				}
-				delete(rl.hookLimiters, hookID)
-				count++
+	}
+	if len(rl.hookLimiters) > 1000 {
+		count := 0
+		for hookID := range rl.hookLimiters {
+			if count >= len(rl.hookLimiters)/2 {
+				break
 			}
+			delete(rl.hookLimiters, hookID)
+			count++
 		}
-		rl.mu.Unlock()
 	}
 }
 
