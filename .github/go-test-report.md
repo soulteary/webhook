@@ -4,11 +4,11 @@
 
 | Metric | Value |
 | --- | --- |
-| Total | 652 |
-| Passed | 645 |
+| Total | 659 |
+| Passed | 652 |
 | Failed | 0 |
 | Skipped | 7 |
-| Coverage | 87.45% |
+| Coverage | 89.00% |
 | Threshold | 0.00% |
 
 ### Packages
@@ -17,8 +17,8 @@
 | --- | --- | --- | --- | --- |
 | . | pass | 54 | 0 | 80.58% |
 | example/owlmail | pass | 2 | 0 | N/A |
-| internal/audit | pass | 18 | 0 | 78.31% |
-| internal/cli | pass | 6 | 0 | 71.43% |
+| internal/audit | pass | 19 | 0 | 90.36% |
+| internal/cli | pass | 8 | 0 | 83.12% |
 | internal/configui | pass | 29 | 0 | 87.11% |
 | internal/doctor | pass | 31 | 0 | 81.60% |
 | internal/flags | pass | 67 | 0 | 93.90% |
@@ -29,12 +29,12 @@
 | internal/link | pass | 3 | 0 | 100.00% |
 | internal/logger | pass | 20 | 0 | 90.32% |
 | internal/metrics | pass | 10 | 0 | 95.18% |
-| internal/middleware | pass | 64 | 0 | 87.25% |
-| internal/monitor | pass | 23 | 0 | 81.33% |
+| internal/middleware | pass | 65 | 0 | 90.26% |
+| internal/monitor | pass | 23 | 0 | 81.00% |
 | internal/openapi | pass | 7 | 0 | 92.68% |
 | internal/pidfile | pass | 7 | 0 | 88.89% |
-| internal/platform | pass | 16 | 0 | 61.40% |
-| internal/rules | pass | 34 | 0 | 89.18% |
+| internal/platform | pass | 18 | 0 | 84.21% |
+| internal/rules | pass | 35 | 0 | 95.36% |
 | internal/security | pass | 12 | 0 | 88.68% |
 | internal/server | pass | 125 | 0 | 89.76% |
 | internal/tracing | pass | 15 | 0 | 94.12% |

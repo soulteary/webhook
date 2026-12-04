@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "tests": {
-    "total": 652,
-    "passed": 645,
+    "total": 659,
+    "passed": 652,
     "failed": 0,
     "skipped": 7
   },
   "coverage": {
-    "covered_statements": 4015,
-    "total_statements": 4591,
-    "percentage": 87.45,
+    "covered_statements": 4087,
+    "total_statements": 4592,
+    "percentage": 89,
     "threshold": 0
   },
   "packages": [
@@ -30,16 +30,16 @@
     {
       "name": "internal/audit",
       "status": "pass",
-      "tests": 18,
+      "tests": 19,
       "failed": 0,
-      "coverage": 78.31
+      "coverage": 90.36
     },
     {
       "name": "internal/cli",
       "status": "pass",
-      "tests": 6,
+      "tests": 8,
       "failed": 0,
-      "coverage": 71.43
+      "coverage": 83.12
     },
     {
       "name": "internal/configui",
@@ -114,16 +114,16 @@
     {
       "name": "internal/middleware",
       "status": "pass",
-      "tests": 64,
+      "tests": 65,
       "failed": 0,
-      "coverage": 87.25
+      "coverage": 90.26
     },
     {
       "name": "internal/monitor",
       "status": "pass",
       "tests": 23,
       "failed": 0,
-      "coverage": 81.33
+      "coverage": 81
     },
     {
       "name": "internal/openapi",
@@ -142,16 +142,16 @@
     {
       "name": "internal/platform",
       "status": "pass",
-      "tests": 16,
+      "tests": 18,
       "failed": 0,
-      "coverage": 61.4
+      "coverage": 84.21
     },
     {
       "name": "internal/rules",
       "status": "pass",
-      "tests": 34,
+      "tests": 35,
       "failed": 0,
-      "coverage": 89.18
+      "coverage": 95.36
     },
     {
       "name": "internal/security",
