@@ -1,6 +1,7 @@
 package monitor
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -30,7 +31,12 @@ func WatchDir(hooksDir string, asTemplate bool, verbose bool, noPanic bool, load
 		logger.Fatalf("error creating file watcher for hooks-dir: %v", err)
 	}
 	defer func() { _ = watcher.Close() }()
+	if err := watchDirectory(watcher, hooksDir, asTemplate, verbose, noPanic, loadOptions); err != nil {
+		logger.Fatalf("%v", err)
+	}
+}
 
+func watchDirectory(watcher *fsnotify.Watcher, hooksDir string, asTemplate, verbose, noPanic bool, loadOptions rules.LoadOptions) error {
 	dirAbs, err := filepath.Abs(hooksDir)
 	if err != nil {
 		dirAbs = filepath.Clean(hooksDir)
@@ -38,7 +44,7 @@ func WatchDir(hooksDir string, asTemplate bool, verbose bool, noPanic bool, load
 
 	err = watcher.Add(hooksDir)
 	if err != nil {
-		logger.Fatalf("error adding hooks-dir %s to watcher: %v", hooksDir, err)
+		return fmt.Errorf("error adding hooks-dir %s to watcher: %w", hooksDir, err)
 	}
 	logger.Infof("watching hooks-dir %s for hook config files", hooksDir)
 
@@ -68,6 +74,7 @@ func WatchDir(hooksDir string, asTemplate bool, verbose bool, noPanic bool, load
 	}()
 
 	watchDirectoryEvents(eventQueue, dirAbs, asTemplate, verbose, noPanic, loadOptions)
+	return nil
 }
 
 func watchDirectoryEvents(eventQueue <-chan fsnotify.Event, dirAbs string, asTemplate, verbose, noPanic bool, loadOptions rules.LoadOptions) {
