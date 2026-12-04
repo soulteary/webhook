@@ -29,86 +29,93 @@ func InitLocaleByFiles(localesDir string, webhookLocalesEmbed embed.FS) error {
 	localesFiles = append(localesFiles, fn.ScanDirByExt(localesDir, ".yml")...)
 	localesFiles = append(localesFiles, fn.ScanDirByExt(localesDir, ".json")...)
 	if len(localesFiles) > 0 {
-		// 从目录加载
-		for _, file := range localesFiles {
-			fileName := filepath.Base(file)
-			ext := strings.ToLower(filepath.Ext(fileName))
-			langCode := strings.TrimSuffix(fileName, ext)
-
-			// 验证语言代码
-			verified := fn.GetVerifiedLocalCode(langCode)
-			if verified == "" {
-				continue
-			}
-
-			// 解析语言
-			lang, ok := i18nkit.ParseLanguage(verified)
-			if !ok {
-				// 如果无法解析，尝试使用别名
-				lang = i18nkit.LangEN // 默认使用英文
-			}
-
-			// 根据文件扩展名加载
-			switch ext {
-			case ".yaml", ".yml":
-				if err := yamlloader.LoadFile(bundle, lang, file); err != nil {
-					fmt.Printf("failed to load YAML file %s: %v\n", file, err)
-					continue
-				}
-			case ".json":
-				if err := bundle.LoadJSONFile(lang, file); err != nil {
-					fmt.Printf("failed to load JSON file %s: %v\n", file, err)
-					continue
-				}
-			}
-		}
-	} else {
-		// 从 embed FS 加载
-		files, err := webhookLocalesEmbed.ReadDir("locales")
-		if err != nil {
-			return fmt.Errorf("failed to read embed locales: %w", err)
-		}
-
-		for _, file := range files {
-			fileName := file.Name()
-			ext := strings.ToLower(filepath.Ext(fileName))
-			if ext != ".yaml" && ext != ".yml" && ext != ".json" {
-				continue
-			}
-
-			langCode := strings.TrimSuffix(fileName, ext)
-			verified := fn.GetVerifiedLocalCode(langCode)
-			if verified == "" {
-				continue
-			}
-
-			lang, ok := i18nkit.ParseLanguage(verified)
-			if !ok {
-				lang = i18nkit.LangEN
-			}
-
-			data, err := webhookLocalesEmbed.ReadFile("locales/" + fileName)
-			if err != nil {
-				fmt.Printf("failed to read embed file %s: %v\n", fileName, err)
-				continue
-			}
-
-			switch ext {
-			case ".yaml", ".yml":
-				if err := yamlloader.Load(bundle, lang, data); err != nil {
-					fmt.Printf("failed to load YAML from embed %s: %v\n", fileName, err)
-					continue
-				}
-			case ".json":
-				if err := bundle.LoadJSON(lang, data); err != nil {
-					fmt.Printf("failed to load JSON from embed %s: %v\n", fileName, err)
-					continue
-				}
-			}
-		}
+		loadLocaleFiles(bundle, localesFiles)
+	} else if err := loadEmbeddedLocales(bundle, webhookLocalesEmbed); err != nil {
+		return err
 	}
 
 	GLOBAL_BUNDLE = bundle
+	return nil
+}
+
+func loadLocaleFiles(bundle *i18nkit.Bundle, localesFiles []string) {
+	for _, file := range localesFiles {
+		fileName := filepath.Base(file)
+		ext := strings.ToLower(filepath.Ext(fileName))
+		langCode := strings.TrimSuffix(fileName, ext)
+
+		// 验证语言代码
+		verified := fn.GetVerifiedLocalCode(langCode)
+		if verified == "" {
+			continue
+		}
+
+		// 解析语言
+		lang, ok := i18nkit.ParseLanguage(verified)
+		if !ok {
+			// 如果无法解析，尝试使用别名
+			lang = i18nkit.LangEN // 默认使用英文
+		}
+
+		// 根据文件扩展名加载
+		switch ext {
+		case ".yaml", ".yml":
+			if err := yamlloader.LoadFile(bundle, lang, file); err != nil {
+				fmt.Printf("failed to load YAML file %s: %v\n", file, err)
+				continue
+			}
+		case ".json":
+			if err := bundle.LoadJSONFile(lang, file); err != nil {
+				fmt.Printf("failed to load JSON file %s: %v\n", file, err)
+				continue
+			}
+		}
+	}
+}
+
+func loadEmbeddedLocales(bundle *i18nkit.Bundle, webhookLocalesEmbed embed.FS) error {
+	files, err := webhookLocalesEmbed.ReadDir("locales")
+	if err != nil {
+		return fmt.Errorf("failed to read embed locales: %w", err)
+	}
+
+	for _, file := range files {
+		fileName := file.Name()
+		ext := strings.ToLower(filepath.Ext(fileName))
+		if ext != ".yaml" && ext != ".yml" && ext != ".json" {
+			continue
+		}
+
+		langCode := strings.TrimSuffix(fileName, ext)
+		verified := fn.GetVerifiedLocalCode(langCode)
+		if verified == "" {
+			continue
+		}
+
+		lang, ok := i18nkit.ParseLanguage(verified)
+		if !ok {
+			lang = i18nkit.LangEN
+		}
+
+		data, err := webhookLocalesEmbed.ReadFile("locales/" + fileName)
+		if err != nil {
+			fmt.Printf("failed to read embed file %s: %v\n", fileName, err)
+			continue
+		}
+
+		switch ext {
+		case ".yaml", ".yml":
+			if err := yamlloader.Load(bundle, lang, data); err != nil {
+				fmt.Printf("failed to load YAML from embed %s: %v\n", fileName, err)
+				continue
+			}
+		case ".json":
+			if err := bundle.LoadJSON(lang, data); err != nil {
+				fmt.Printf("failed to load JSON from embed %s: %v\n", fileName, err)
+				continue
+			}
+		}
+	}
 	return nil
 }
 
