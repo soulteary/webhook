@@ -75,3 +75,21 @@ func TestDoctorChecksAProspectiveIdentityWithoutChangingIt(t *testing.T) {
 	require.Equal(t, uid, os.Geteuid())
 	require.Equal(t, gid, os.Getegid())
 }
+
+func TestDoctorResolvesFallbackForAnUnavailablePortableCommand(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("portable fallback fixture uses a Unix shell script")
+	}
+	dir := t.TempDir()
+	fallback := filepath.Join(dir, "true")
+	require.NoError(t, os.WriteFile(fallback, []byte("#!/bin/sh\nexit 0\n"), 0o700))
+	t.Setenv("PATH", dir)
+	missing := filepath.Join(dir, "missing", "true")
+	command, needsChmod, err := checkCommand(missing, "", false, currentIdentityID)
+	require.NoError(t, err)
+	require.False(t, needsChmod)
+	require.Equal(t, fallback, command)
+	_, _, err = checkCommand(" ", "", false, currentIdentityID)
+	require.ErrorContains(t, err, "execute-command is empty")
+	require.ErrorIs(t, checkWorkingDirectory(filepath.Dir(missing)), os.ErrNotExist)
+}
