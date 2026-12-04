@@ -1,24 +1,24 @@
 {
   "schema_version": "1.0",
   "tests": {
-    "total": 647,
-    "passed": 641,
+    "total": 652,
+    "passed": 645,
     "failed": 0,
-    "skipped": 6
+    "skipped": 7
   },
   "coverage": {
-    "covered_statements": 3974,
-    "total_statements": 4587,
-    "percentage": 86.64,
+    "covered_statements": 4015,
+    "total_statements": 4591,
+    "percentage": 87.45,
     "threshold": 0
   },
   "packages": [
     {
       "name": ".",
       "status": "pass",
-      "tests": 53,
+      "tests": 54,
       "failed": 0,
-      "coverage": 58.52
+      "coverage": 80.58
     },
     {
       "name": "example/owlmail",
@@ -51,9 +51,9 @@
     {
       "name": "internal/doctor",
       "status": "pass",
-      "tests": 27,
+      "tests": 31,
       "failed": 0,
-      "coverage": 79.17
+      "coverage": 81.6
     },
     {
       "name": "internal/flags",
@@ -123,7 +123,7 @@
       "status": "pass",
       "tests": 23,
       "failed": 0,
-      "coverage": 81
+      "coverage": 81.33
     },
     {
       "name": "internal/openapi",
