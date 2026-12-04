@@ -4,11 +4,11 @@
 
 | Metric | Value |
 | --- | --- |
-| Total | 616 |
-| Passed | 610 |
+| Total | 622 |
+| Passed | 616 |
 | Failed | 0 |
 | Skipped | 6 |
-| Coverage | 77.04% |
+| Coverage | 80.00% |
 | Threshold | 0.00% |
 
 ### Packages
@@ -17,20 +17,20 @@
 | --- | --- | --- | --- | --- |
 | . | pass | 51 | 0 | 13.28% |
 | example/owlmail | pass | 2 | 0 | N/A |
-| internal/audit | pass | 17 | 0 | 63.86% |
+| internal/audit | pass | 18 | 0 | 78.31% |
 | internal/cli | pass | 6 | 0 | 71.43% |
-| internal/configui | pass | 24 | 0 | 77.70% |
+| internal/configui | pass | 26 | 0 | 81.18% |
 | internal/doctor | pass | 25 | 0 | 73.96% |
 | internal/flags | pass | 67 | 0 | 93.88% |
 | internal/fn | pass | 5 | 0 | 88.46% |
 | internal/hook | pass | 71 | 0 | 87.57% |
-| internal/hooksdir | no\_tests | 0 | 0 | 0.00% |
+| internal/hooksdir | pass | 1 | 0 | 87.50% |
 | internal/i18n | pass | 10 | 0 | 57.35% |
 | internal/link | pass | 3 | 0 | 100.00% |
 | internal/logger | pass | 20 | 0 | 90.32% |
 | internal/metrics | pass | 9 | 0 | 69.88% |
-| internal/middleware | pass | 63 | 0 | 83.07% |
-| internal/monitor | pass | 20 | 0 | 45.42% |
+| internal/middleware | pass | 64 | 0 | 87.25% |
+| internal/monitor | pass | 21 | 0 | 69.70% |
 | internal/openapi | pass | 7 | 0 | 92.68% |
 | internal/pidfile | pass | 7 | 0 | 88.89% |
 | internal/platform | pass | 16 | 0 | 61.40% |
