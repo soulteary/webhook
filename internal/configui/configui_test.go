@@ -619,3 +619,65 @@ func TestHandlerCapabilitiesRequiresSaveToken(t *testing.T) {
 		}
 	}
 }
+
+func TestSaveRejectsInvalidContentAndLeavesExistingFile(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "fixture.yaml")
+	const original = "- id: original\n  execute-command: /bin/true\n"
+	if err := os.WriteFile(target, []byte(original), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		title, name, format, content, message string
+	}{
+		{"empty filename", " ", "", original, "filename is required"},
+		{"unknown format", "fixture.yaml", "xml", original, "format must be json or yaml"},
+		{"mismatched extension", "fixture.json", "yaml", original, "yaml format requires"},
+		{"empty content", "fixture.yaml", "yaml", " ", "content is required"},
+		{"invalid YAML", "fixture.yaml", "yaml", "- id: [", "invalid hook yaml"},
+	} {
+		t.Run(tc.title, func(t *testing.T) {
+			body, err := json.Marshal(map[string]string{"filename": tc.name, "content": tc.content, "format": tc.format})
+			if err != nil {
+				t.Fatal(err)
+			}
+			req := httptest.NewRequest(http.MethodPost, "/api/save", bytes.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set(SaveTokenHeader, testSaveToken)
+			rec := httptest.NewRecorder()
+			runSave(rec, req, dir, testSaveToken)
+			if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), tc.message) {
+				t.Fatalf("save = %d %s, want %q", rec.Code, rec.Body.String(), tc.message)
+			}
+			contents, err := os.ReadFile(target)
+			if err != nil || string(contents) != original {
+				t.Fatalf("existing file changed: %q, %v", contents, err)
+			}
+		})
+	}
+}
+
+func TestSaveCleansTemporaryFileWhenDestinationIsDirectory(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "fixture.yaml")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	const original = "- id: fixture\n  execute-command: /bin/true\n"
+	body, err := json.Marshal(map[string]string{"filename": "fixture.yaml", "content": original})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/save", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set(SaveTokenHeader, testSaveToken)
+	rec := httptest.NewRecorder()
+	runSave(rec, req, dir, testSaveToken)
+	if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "failed to write file") {
+		t.Fatalf("save = %d %s, want atomic rename failure", rec.Code, rec.Body.String())
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil || len(entries) != 1 || entries[0].Name() != "fixture.yaml" || !entries[0].IsDir() {
+		t.Fatalf("failed save changed destination directory: %v, %v", entries, err)
+	}
+}

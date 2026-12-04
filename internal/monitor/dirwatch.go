@@ -42,15 +42,9 @@ func WatchDir(hooksDir string, asTemplate bool, verbose bool, noPanic bool, load
 	}
 	logger.Infof("watching hooks-dir %s for hook config files", hooksDir)
 
-	removeHooksFn := func(path string, v bool, np bool) {
-		rules.RemoveHooks(path, v, np, true)
-	}
-
-	processors := make(map[string]*fileProcessor)
-	var processorsMu sync.RWMutex
-
 	eventQueue := make(chan fsnotify.Event, eventBufferSize)
 	go func() {
+		defer close(eventQueue)
 		for {
 			select {
 			case event, ok := <-watcher.Events:
@@ -72,6 +66,17 @@ func WatchDir(hooksDir string, asTemplate bool, verbose bool, noPanic bool, load
 			}
 		}
 	}()
+
+	watchDirectoryEvents(eventQueue, dirAbs, asTemplate, verbose, noPanic, loadOptions)
+}
+
+func watchDirectoryEvents(eventQueue <-chan fsnotify.Event, dirAbs string, asTemplate, verbose, noPanic bool, loadOptions rules.LoadOptions) {
+	removeHooksFn := func(path string, v bool, np bool) {
+		rules.RemoveHooks(path, v, np, true)
+	}
+
+	processors := make(map[string]*fileProcessor)
+	var processorsMu sync.RWMutex
 
 	for event := range eventQueue {
 		path := event.Name
