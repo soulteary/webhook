@@ -7,8 +7,8 @@
     "skipped": 6
   },
   "coverage": {
-    "covered_statements": 3513,
-    "total_statements": 4571,
+    "covered_statements": 3516,
+    "total_statements": 4575,
     "percentage": 76.85,
     "threshold": 0
   },
@@ -88,7 +88,7 @@
       "status": "pass",
       "tests": 9,
       "failed": 0,
-      "coverage": 50
+      "coverage": 51.47
     },
     {
       "name": "internal/link",

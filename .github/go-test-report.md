@@ -25,7 +25,7 @@
 | internal/fn | pass | 5 | 0 | 88.46% |
 | internal/hook | pass | 71 | 0 | 87.57% |
 | internal/hooksdir | no\_tests | 0 | 0 | 0.00% |
-| internal/i18n | pass | 9 | 0 | 50.00% |
+| internal/i18n | pass | 9 | 0 | 51.47% |
 | internal/link | pass | 3 | 0 | 100.00% |
 | internal/logger | pass | 20 | 0 | 90.32% |
 | internal/metrics | pass | 9 | 0 | 69.88% |
