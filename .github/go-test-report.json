@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "tests": {
-    "total": 639,
-    "passed": 633,
+    "total": 647,
+    "passed": 641,
     "failed": 0,
     "skipped": 6
   },
   "coverage": {
-    "covered_statements": 3888,
-    "total_statements": 4584,
-    "percentage": 84.82,
+    "covered_statements": 3974,
+    "total_statements": 4587,
+    "percentage": 86.64,
     "threshold": 0
   },
   "packages": [
@@ -44,9 +44,9 @@
     {
       "name": "internal/configui",
       "status": "pass",
-      "tests": 26,
+      "tests": 29,
       "failed": 0,
-      "coverage": 81.18
+      "coverage": 87.11
     },
     {
       "name": "internal/doctor",
@@ -121,9 +121,9 @@
     {
       "name": "internal/monitor",
       "status": "pass",
-      "tests": 21,
+      "tests": 23,
       "failed": 0,
-      "coverage": 69.7
+      "coverage": 81
     },
     {
       "name": "internal/openapi",
@@ -163,9 +163,9 @@
     {
       "name": "internal/server",
       "status": "pass",
-      "tests": 122,
+      "tests": 125,
       "failed": 0,
-      "coverage": 86.17
+      "coverage": 89.76
     },
     {
       "name": "internal/tracing",
