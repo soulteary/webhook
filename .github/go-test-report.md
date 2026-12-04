@@ -8,7 +8,7 @@
 | Passed | 610 |
 | Failed | 0 |
 | Skipped | 6 |
-| Coverage | 77.00% |
+| Coverage | 77.04% |
 | Threshold | 0.00% |
 
 ### Packages
@@ -21,7 +21,7 @@
 | internal/cli | pass | 6 | 0 | 71.43% |
 | internal/configui | pass | 24 | 0 | 77.70% |
 | internal/doctor | pass | 25 | 0 | 73.96% |
-| internal/flags | pass | 67 | 0 | 93.83% |
+| internal/flags | pass | 67 | 0 | 93.88% |
 | internal/fn | pass | 5 | 0 | 88.46% |
 | internal/hook | pass | 71 | 0 | 87.57% |
 | internal/hooksdir | no\_tests | 0 | 0 | 0.00% |
@@ -30,7 +30,7 @@
 | internal/logger | pass | 20 | 0 | 90.32% |
 | internal/metrics | pass | 9 | 0 | 69.88% |
 | internal/middleware | pass | 63 | 0 | 83.07% |
-| internal/monitor | pass | 20 | 0 | 45.08% |
+| internal/monitor | pass | 20 | 0 | 45.42% |
 | internal/openapi | pass | 7 | 0 | 92.68% |
 | internal/pidfile | pass | 7 | 0 | 88.89% |
 | internal/platform | pass | 16 | 0 | 61.40% |

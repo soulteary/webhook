@@ -7,9 +7,9 @@
     "skipped": 6
   },
   "coverage": {
-    "covered_statements": 3518,
-    "total_statements": 4569,
-    "percentage": 77,
+    "covered_statements": 3524,
+    "total_statements": 4574,
+    "percentage": 77.04,
     "threshold": 0
   },
   "packages": [
@@ -60,7 +60,7 @@
       "status": "pass",
       "tests": 67,
       "failed": 0,
-      "coverage": 93.83
+      "coverage": 93.88
     },
     {
       "name": "internal/fn",
@@ -123,7 +123,7 @@
       "status": "pass",
       "tests": 20,
       "failed": 0,
-      "coverage": 45.08
+      "coverage": 45.42
     },
     {
       "name": "internal/openapi",
