@@ -34,6 +34,17 @@ MSG_WEBHOOK_VERSION: "网页钩子版本 "
 	assert.NotNil(t, i18n.GLOBAL_BUNDLE)
 }
 
+func TestInitLocaleByFiles_SkipsInvalidFiles(t *testing.T) {
+	dir := t.TempDir()
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "en-US.json"), []byte(`{"TEST_MESSAGE": "loaded"}`), 0o644))
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "zh-CN.json"), []byte(`{"TEST_MESSAGE":`), 0o644))
+	assert.NoError(t, os.WriteFile(filepath.Join(dir, "unknown.json"), []byte(`{"TEST_MESSAGE": "ignored"}`), 0o644))
+
+	assert.NoError(t, i18n.InitLocaleByFiles(dir, embedFS))
+	i18n.SetGlobalLocale("en-US")
+	assert.Equal(t, "loaded", i18n.GetMessage("TEST_MESSAGE"))
+}
+
 func TestSetGlobalLocale(t *testing.T) {
 	i18n.SetGlobalLocale("en-US")
 	assert.Equal(t, "en-US", i18n.GLOBAL_LANG)

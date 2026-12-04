@@ -190,24 +190,9 @@ func requestToHook(req *generateRequest) *hook.Hook {
 		SuccessHttpResponseCode:    successCode(req.SuccessHTTPResponseCode),
 		CaptureCommandOutput:       req.IncludeCommandOutputInResponse,
 		IncomingPayloadContentType: strings.TrimSpace(req.IncomingPayloadContentType),
-	}
-	if req.ResponseHeadersJSON != "" {
-		var headers []hook.Header
-		if err := json.Unmarshal([]byte(req.ResponseHeadersJSON), &headers); err == nil && len(headers) > 0 {
-			h.ResponseHeaders = headers
-		}
-	}
-	if req.PassArgumentsToCommandJSON != "" {
-		var args []hook.Argument
-		if err := json.Unmarshal([]byte(req.PassArgumentsToCommandJSON), &args); err == nil && len(args) > 0 {
-			h.PassArgumentsToCommand = args
-		}
-	}
-	if req.PassEnvironmentToCommandJSON != "" {
-		var args []hook.Argument
-		if err := json.Unmarshal([]byte(req.PassEnvironmentToCommandJSON), &args); err == nil && len(args) > 0 {
-			h.PassEnvironmentToCommand = args
-		}
+		ResponseHeaders:            decodeHookList[hook.Header](req.ResponseHeadersJSON),
+		PassArgumentsToCommand:     decodeHookList[hook.Argument](req.PassArgumentsToCommandJSON),
+		PassEnvironmentToCommand:   decodeHookList[hook.Argument](req.PassEnvironmentToCommandJSON),
 	}
 	if req.TriggerRuleJSON != "" {
 		var r hook.Rules
@@ -216,6 +201,17 @@ func requestToHook(req *generateRequest) *hook.Hook {
 		}
 	}
 	return h
+}
+
+func decodeHookList[T any](input string) []T {
+	if input == "" {
+		return nil
+	}
+	var values []T
+	if err := json.Unmarshal([]byte(input), &values); err != nil || len(values) == 0 {
+		return nil
+	}
+	return values
 }
 
 func runGenerate(w http.ResponseWriter, r *http.Request, webhookBaseURL string, hooksURLPrefix string) {
