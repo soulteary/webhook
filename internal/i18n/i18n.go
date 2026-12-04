@@ -3,6 +3,7 @@ package i18n
 import (
 	"embed"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 	"strings"
 
@@ -73,8 +74,8 @@ func loadLocaleFiles(bundle *i18nkit.Bundle, localesFiles []string) {
 	}
 }
 
-func loadEmbeddedLocales(bundle *i18nkit.Bundle, webhookLocalesEmbed embed.FS) error {
-	files, err := webhookLocalesEmbed.ReadDir("locales")
+func loadEmbeddedLocales(bundle *i18nkit.Bundle, webhookLocalesEmbed fs.FS) error {
+	files, err := fs.ReadDir(webhookLocalesEmbed, "locales")
 	if err != nil {
 		return fmt.Errorf("failed to read embed locales: %w", err)
 	}
@@ -97,7 +98,7 @@ func loadEmbeddedLocales(bundle *i18nkit.Bundle, webhookLocalesEmbed embed.FS) e
 			lang = i18nkit.LangEN
 		}
 
-		data, err := webhookLocalesEmbed.ReadFile("locales/" + fileName)
+		data, err := fs.ReadFile(webhookLocalesEmbed, "locales/"+fileName)
 		if err != nil {
 			fmt.Printf("failed to read embed file %s: %v\n", fileName, err)
 			continue
