@@ -13,6 +13,7 @@ func TestRunChecksLogAndAuditDestinationsWithoutOpeningFiles(t *testing.T) {
 	dir := t.TempDir()
 	appFlags := validFlags("")
 	appFlags.HooksFiles = nil
+	appFlags.HooksDir = filepath.Join(dir, "hooks")
 	appFlags.LogPath = filepath.Join(dir, "webhook.log")
 	appFlags.AuditEnabled = true
 	appFlags.AuditStorageType = "file"

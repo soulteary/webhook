@@ -17,6 +17,11 @@ import (
 // ParseConfig parses configuration from CLI flags and environment variables.
 // Priority: CLI flag > Environment variable > Default value
 func ParseConfig() AppFlags {
+	return ParseArgs(os.Args[1:])
+}
+
+// ParseArgs resolves an explicit list of arguments using the same environment defaults.
+func ParseArgs(args []string) AppFlags {
 	fs := flag.NewFlagSet("webhook", flag.ExitOnError)
 
 	// Define all flags
@@ -122,7 +127,7 @@ func ParseConfig() AppFlags {
 	fs.Var(&responseHeaders, "header", "response header to return, specified in format name=value, use multiple times to set multiple headers")
 
 	// Parse command line arguments
-	if err := fs.Parse(os.Args[1:]); err != nil {
+	if err := fs.Parse(args); err != nil {
 		fmt.Fprintf(os.Stderr, "Error parsing flags: %v\n", err)
 		os.Exit(1)
 	}

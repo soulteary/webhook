@@ -33,36 +33,41 @@ var (
 //go:embed locales/*.yaml
 var WebhookLocales embed.FS
 
-func NeedEchoVersionInfo(appFlags flags.AppFlags) {
-	if appFlags.ShowVersion {
-		i18n.Println(i18n.MSG_WEBHOOK_VERSION, version.Version)
-		os.Exit(0)
+func NeedEchoVersionInfo(appFlags flags.AppFlags) bool {
+	if !appFlags.ShowVersion {
+		return false
 	}
+	i18n.Println(i18n.MSG_WEBHOOK_VERSION, version.Version)
+	return true
 }
 
-// prepareHooksFilesAndValidate 执行配置验证，供 NeedValidateConfig 与 main 共用。
 func prepareHooksFilesAndValidate(appFlags flags.AppFlags) *flags.ValidationResult {
 	return flags.Validate(appFlags)
 }
 
-func NeedValidateConfig(appFlags flags.AppFlags) {
-	if appFlags.ValidateConfig {
-		validationResult := prepareHooksFilesAndValidate(appFlags)
-		if validationResult.HasErrors() {
-			fmt.Fprintf(os.Stderr, "%s\n", i18n.Sprintf(i18n.MSG_CONFIG_VALIDATION_FAILED, len(validationResult.Errors)))
-			for _, err := range validationResult.Errors {
-				fmt.Fprintf(os.Stderr, "  - %s\n", err.Error())
-			}
-			os.Exit(1)
-		}
-		fmt.Println(i18n.Sprintf(i18n.MSG_CONFIG_VALIDATION_PASSED))
-		os.Exit(0)
+func printValidationErrors(validation *flags.ValidationResult) {
+	fmt.Fprintf(os.Stderr, "%s\n", i18n.Sprintf(i18n.MSG_CONFIG_VALIDATION_FAILED, len(validation.Errors)))
+	for _, err := range validation.Errors {
+		fmt.Fprintf(os.Stderr, "  - %s\n", err.Error())
 	}
 }
 
-func NeedDoctor(appFlags flags.AppFlags) {
+func NeedValidateConfig(appFlags flags.AppFlags) (done bool, code int) {
+	if !appFlags.ValidateConfig {
+		return false, 0
+	}
+	validation := prepareHooksFilesAndValidate(appFlags)
+	if validation.HasErrors() {
+		printValidationErrors(validation)
+		return true, 1
+	}
+	fmt.Println(i18n.Sprintf(i18n.MSG_CONFIG_VALIDATION_PASSED))
+	return true, 0
+}
+
+func NeedDoctor(appFlags flags.AppFlags) (done bool, code int) {
 	if !appFlags.Doctor {
-		return
+		return false, 0
 	}
 	checks := doctor.Run(appFlags)
 	for _, check := range checks {
@@ -75,16 +80,17 @@ func NeedDoctor(appFlags flags.AppFlags) {
 		fmt.Fprintf(writer, "[%s] %s: %s\n", status, check.Subject, check.Detail)
 	}
 	if doctor.HasFailures(checks) {
-		os.Exit(1)
+		return true, 1
 	}
-	os.Exit(0)
+	return true, 0
 }
 
-func CheckPrivilegesParamsCorrect(appFlags flags.AppFlags) {
+func CheckPrivilegesParamsCorrect(appFlags flags.AppFlags) bool {
 	if (appFlags.SetUID != 0 || appFlags.SetGID != 0) && (appFlags.SetUID == 0 || appFlags.SetGID == 0) {
 		i18n.Println(i18n.MSG_SETUID_OR_SETGID_ERROR)
-		os.Exit(1)
+		return false
 	}
+	return true
 }
 
 func GetNetAddr(appFlags flags.AppFlags, logQueue *[]string) (string, *net.Listener) {
@@ -117,30 +123,33 @@ func SetupLogger(appFlags flags.AppFlags, logQueue *[]string) error {
 }
 
 func main() {
-	rawArgs := os.Args[1:]
-	if cli.IsInit(rawArgs) {
-		os.Exit(cli.RunInit(rawArgs[1:], os.Stdout, os.Stderr))
-	}
-	normalizedArgs := cli.Normalize(rawArgs)
-	os.Args = append([]string{os.Args[0]}, normalizedArgs...)
+	os.Exit(run(os.Args[1:]))
+}
 
-	appFlags := flags.Parse()
+func run(rawArgs []string) int {
+	if cli.IsInit(rawArgs) {
+		return cli.RunInit(rawArgs[1:], os.Stdout, os.Stderr)
+	}
+	appFlags := flags.ParseArgs(cli.Normalize(rawArgs))
 
 	if err := i18n.InitLocaleByFiles(appFlags.I18nDir, WebhookLocales); err != nil {
 		fmt.Fprintf(os.Stderr, "failed to initialize i18n: %v\n", err)
-		os.Exit(1)
+		return 1
 	}
 	i18n.SetGlobalLocale(appFlags.Lang)
 
-	// check if we need to echo version info and quit app
-	NeedEchoVersionInfo(appFlags)
-
-	// check if we need to validate config and quit app
-	NeedValidateConfig(appFlags)
-	// run startup diagnostics and quit app
-	NeedDoctor(appFlags)
-	// check if the privileges params are correct, or exit(1)
-	CheckPrivilegesParamsCorrect(appFlags)
+	if NeedEchoVersionInfo(appFlags) {
+		return 0
+	}
+	if done, code := NeedValidateConfig(appFlags); done {
+		return code
+	}
+	if done, code := NeedDoctor(appFlags); done {
+		return code
+	}
+	if !CheckPrivilegesParamsCorrect(appFlags) {
+		return 1
+	}
 
 	if appFlags.Debug || appFlags.LogPath != "" {
 		appFlags.Verbose = true
@@ -148,11 +157,8 @@ func main() {
 
 	validationResult := prepareHooksFilesAndValidate(appFlags)
 	if validationResult.HasErrors() {
-		fmt.Fprintf(os.Stderr, "%s\n", i18n.Sprintf(i18n.MSG_CONFIG_VALIDATION_FAILED, len(validationResult.Errors)))
-		for _, err := range validationResult.Errors {
-			fmt.Fprintf(os.Stderr, "  - %s\n", err.Error())
-		}
-		os.Exit(1)
+		printValidationErrors(validationResult)
+		return 1
 	}
 
 	// logQueue is a queue for log messages encountered during startup. We need
@@ -162,6 +168,9 @@ func main() {
 
 	// set up net listener and get listening address
 	addr, ln := GetNetAddr(appFlags, &logQueue)
+	if *ln != nil {
+		defer func() { _ = (*ln).Close() }()
+	}
 	// drop privileges
 	DropPrivileges(appFlags, &logQueue)
 	// setup logger
@@ -171,14 +180,14 @@ func main() {
 		for i := range logQueue {
 			fmt.Fprintln(os.Stderr, logQueue[i])
 		}
-		os.Exit(1)
+		return 1
 	}
 
 	if len(logQueue) != 0 {
 		for i := range logQueue {
 			logger.Error(logQueue[i])
 		}
-		os.Exit(1)
+		return 1
 	}
 
 	// Create pidfile
