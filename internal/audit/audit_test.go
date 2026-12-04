@@ -1,6 +1,9 @@
 package audit
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -456,4 +459,43 @@ func TestLogHookCancelled(t *testing.T) {
 	LogHookCancelled("req-cancel", "test-hook", "192.168.1.1", "test-agent", 5000)
 
 	time.Sleep(100 * time.Millisecond)
+}
+
+func TestGlobalAuditShutdownFlushesRecords(t *testing.T) {
+	if err := Shutdown(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	previous := globalManager
+	target := filepath.Join(t.TempDir(), "audit.log")
+	manager, err := NewManager(flags.AppFlags{
+		AuditEnabled: true, AuditStorageType: "file", AuditFilePath: target,
+		AuditQueueSize: 16, AuditWorkers: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	globalManager = manager
+	t.Cleanup(func() {
+		_ = Shutdown(t.Context())
+		globalManager = previous
+	})
+
+	LogHookExecuted("before-shutdown", "fixture", "192.0.2.10", "coverage-test", 2)
+	if err := Shutdown(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if IsEnabled() {
+		t.Fatal("audit remains enabled after shutdown")
+	}
+	LogHookExecuted("after-shutdown", "fixture", "192.0.2.10", "coverage-test", 2)
+	if err := Shutdown(t.Context()); err != nil {
+		t.Fatalf("repeat shutdown: %v", err)
+	}
+	raw, err := os.ReadFile(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "before-shutdown") || strings.Contains(string(raw), "after-shutdown") {
+		t.Fatalf("unexpected records after shutdown: %s", raw)
+	}
 }
