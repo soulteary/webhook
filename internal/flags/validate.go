@@ -57,8 +57,14 @@ func ValidateLoadedHooks(flags AppFlags, hookFile string, hooks hook.Hooks) erro
 // Validate 验证配置的有效性
 func Validate(flags AppFlags) *ValidationResult {
 	result := &ValidationResult{}
-	validateSemantics := flags.Profile == "secure" || flags.ValidateConfig || flags.ValidateStrict || flags.Doctor
+	validateListenerPolicy(result, flags)
+	validateConfigurationPaths(result, flags)
+	validateRuntimeLimits(result, flags)
+	validateRequestLimits(result, flags)
+	return result
+}
 
+func validateListenerPolicy(result *ValidationResult, flags AppFlags) {
 	switch flags.Profile {
 	case "", "compat", "secure":
 	default:
@@ -74,6 +80,11 @@ func Validate(flags AppFlags) *ValidationResult {
 	} else if flags.SetUID != 0 && !platform.SupportsPrivilegeDrop() {
 		result.AddError("setuid/setgid", "is not supported on this platform")
 	}
+	validateHTTPOptions(result, flags)
+}
+
+func validateHTTPOptions(result *ValidationResult, flags AppFlags) {
+	validateSemantics := flags.Profile == "secure" || flags.ValidateConfig || flags.ValidateStrict || flags.Doctor
 	if validateSemantics && flags.HttpMethods != "" {
 		for i, method := range strings.Split(flags.HttpMethods, ",") {
 			if !hook.IsValidHTTPMethod(method) {
@@ -84,7 +95,9 @@ func Validate(flags AppFlags) *ValidationResult {
 	if validateSemantics {
 		validateResponseHeaders(result, "response-headers", flags.ResponseHeaders)
 	}
+}
 
+func validateConfigurationPaths(result *ValidationResult, flags AppFlags) {
 	// 验证端口范围 - 使用 cli-kit/validator
 	if err := validator.ValidatePort(flags.Port); err != nil {
 		result.AddError("port", i18n.Sprintf(i18n.ERR_VALIDATE_INVALID_PORT, flags.Port))
@@ -107,7 +120,9 @@ func Validate(flags AppFlags) *ValidationResult {
 
 	// 验证 Hook 文件
 	validateHookFiles(result, flags)
+}
 
+func validateRuntimeLimits(result *ValidationResult, flags AppFlags) {
 	// 验证超时配置 - 使用 cli-kit/validator
 	if err := validator.ValidateNonNegative(flags.ReadHeaderTimeoutSeconds); err != nil {
 		result.AddError("read-header-timeout-seconds", i18n.Sprintf(i18n.ERR_VALIDATE_INVALID_TIMEOUT, "read-header-timeout-seconds"))
@@ -149,7 +164,9 @@ func Validate(flags AppFlags) *ValidationResult {
 	if err := validator.ValidateNonNegative(flags.HookExecutionTimeout); err != nil {
 		result.AddError("hook-execution-timeout", i18n.Sprintf(i18n.ERR_VALIDATE_INVALID_TIMEOUT, "hook-execution-timeout"))
 	}
+}
 
+func validateRequestLimits(result *ValidationResult, flags AppFlags) {
 	// 验证安全配置 - 使用 cli-kit/validator
 	if err := validator.ValidatePositive(flags.MaxArgLength); err != nil {
 		result.AddError("max-arg-length", i18n.Sprintf(i18n.ERR_VALIDATE_INVALID_POSITIVE_INT, "max-arg-length"))
@@ -171,8 +188,6 @@ func Validate(flags AppFlags) *ValidationResult {
 	if err := validator.ValidatePositive(flags.MaxHeaderBytes); err != nil {
 		result.AddError("max-header-bytes", i18n.Sprintf(i18n.ERR_VALIDATE_INVALID_POSITIVE_INT, "max-header-bytes"))
 	}
-
-	return result
 }
 
 func hasAllowedCommandPath(value string) bool {
