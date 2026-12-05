@@ -1,6 +1,6 @@
 services:
   webhook:
-    image: ${WEBHOOK_IMAGE:-soulteary/webhook:runner-7.4.0}
+    image: ${WEBHOOK_IMAGE:-soulteary/webhook:runner-7.4.2}
     container_name: webhook-quickstart
     command:
       - -profile
