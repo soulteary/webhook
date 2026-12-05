@@ -1,5 +1,9 @@
 # Migration Guide
 
+## Upgrade from 7.4.1 to 7.4.2
+
+Keep the current image variant and change its tag to 7.4.2. See the [release notes](../releases/7.4.2.md) for dependency and file watcher changes.
+
 ## Upgrade from 7.3.4 to 7.4.0
 
 Hook definitions need no migration, but this release changes default behavior in the following places. Review them before switching production traffic:

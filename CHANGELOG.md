@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 7.4.2 - 2026-12-05
+
+Update the dependencies used by rate limiting, health checks, tracing, metrics and audit logging. This version also decodes optional hook fields consistently and closes the directory event queue when its file watcher exits.
+
 ## 7.4.1 - 2026-11-26
 
 Rebuild the core, runner and extended variants with the current Go/network/container dependencies and current kits. middleware-kit v3.0.8 fixes retained Fiber rate-limit keys when request buffers are reused. Preserve hook formats, trusted-proxy rules, command allowlists and the existing runtime variant during upgrades.
