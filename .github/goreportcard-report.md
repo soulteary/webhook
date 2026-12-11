@@ -22,38 +22,38 @@
 
 ### gocyclo
 
-- `internal/monitor/dirwatch.go`
-  - Line 80: cyclomatic complexity 22 for function watchDirectoryEvents
-- `internal/hook/hook.go`
-  - Line 412: cyclomatic complexity 22 for function GetParameter
-  - Line 523: cyclomatic complexity 18 for function (*Argument).Get
-  - Line 833: cyclomatic complexity 17 for function (*Hooks).loadFromFileWithOptions
-- `internal/flags/config.go`
-  - Line 24: cyclomatic complexity 19 for function ParseArgs
-- `internal/hook/template_secret.go`
-  - Line 30: cyclomatic complexity 16 for function getSecret
-- `internal/server/web.go`
-  - Line 102: cyclomatic complexity 46 for function Launch
-- `internal/configui/configui.go`
-  - Line 328: cyclomatic complexity 32 for function runSave
 - `internal/monitor/monitor.go`
   - Line 84: cyclomatic complexity 26 for function handleEvent
 - `internal/middleware/sanitizer.go`
   - Line 230: cyclomatic complexity 23 for function SanitizeDumpRequest
+- `internal/monitor/dirwatch.go`
+  - Line 80: cyclomatic complexity 22 for function watchDirectoryEvents
 - `webhook_test.go`
   - Line 23: cyclomatic complexity 19 for function TestWebhook
-- `example/owlmail/example_test.go`
-  - Line 66: cyclomatic complexity 18 for function TestOwlMailConfigAndDocumentation
-  - Line 13: cyclomatic complexity 16 for function TestHookTemplateRendersValidJSON
+- `internal/flags/config.go`
+  - Line 24: cyclomatic complexity 19 for function ParseArgs
+- `internal/server/web.go`
+  - Line 102: cyclomatic complexity 46 for function Launch
 - `internal/doctor/doctor.go`
   - Line 32: cyclomatic complexity 39 for function Run
   - Line 406: cyclomatic complexity 20 for function checkWritableFilePathWithParentCreation
   - Line 217: cyclomatic complexity 19 for function checkCommand
-- `webhook.go`
-  - Line 130: cyclomatic complexity 38 for function runWithShutdown
 - `internal/server/server.go`
   - Line 1011: cyclomatic complexity 35 for function handleHook
   - Line 254: cyclomatic complexity 25 for function handleMultipartForm
+- `internal/hook/hook.go`
+  - Line 412: cyclomatic complexity 22 for function GetParameter
+  - Line 523: cyclomatic complexity 18 for function (*Argument).Get
+  - Line 833: cyclomatic complexity 17 for function (*Hooks).loadFromFileWithOptions
+- `example/owlmail/example_test.go`
+  - Line 66: cyclomatic complexity 18 for function TestOwlMailConfigAndDocumentation
+  - Line 13: cyclomatic complexity 16 for function TestHookTemplateRendersValidJSON
+- `internal/hook/template_secret.go`
+  - Line 30: cyclomatic complexity 16 for function getSecret
+- `webhook.go`
+  - Line 130: cyclomatic complexity 38 for function runWithShutdown
+- `internal/configui/configui.go`
+  - Line 328: cyclomatic complexity 32 for function runSave
 - `internal/flags/validate.go`
   - Line 645: cyclomatic complexity 28 for function validateRuleContent
   - Line 278: cyclomatic complexity 20 for function validateHookFiles
