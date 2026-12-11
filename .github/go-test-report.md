@@ -8,7 +8,7 @@
 | Passed | 666 |
 | Failed | 0 |
 | Skipped | 7 |
-| Coverage | 90.14% |
+| Coverage | 90.16% |
 | Threshold | 0.00% |
 
 ### Packages
@@ -30,7 +30,7 @@
 | internal/logger | pass | 20 | 0 | 90.32% |
 | internal/metrics | pass | 10 | 0 | 95.18% |
 | internal/middleware | pass | 66 | 0 | 91.65% |
-| internal/monitor | pass | 23 | 0 | 81.00% |
+| internal/monitor | pass | 23 | 0 | 81.33% |
 | internal/openapi | pass | 7 | 0 | 92.68% |
 | internal/pidfile | pass | 7 | 0 | 88.89% |
 | internal/platform | pass | 18 | 0 | 84.21% |
