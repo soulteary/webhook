@@ -19,7 +19,7 @@ require (
 	github.com/soulteary/middleware-kit/v3 v3.0.9
 	github.com/soulteary/redis-kit v1.8.5
 	github.com/soulteary/secure-kit/v2 v2.1.5
-	github.com/soulteary/tracing-kit/v2 v2.0.6
+	github.com/soulteary/tracing-kit/v2 v2.0.7
 	github.com/soulteary/version-kit/v4 v4.0.8
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.48.0
