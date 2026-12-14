@@ -10,7 +10,7 @@ require (
 	github.com/invopop/yaml v0.3.1
 	github.com/prometheus/client_golang v1.25.0
 	github.com/redis/go-redis/v9 v9.24.1
-	github.com/soulteary/audit-kit/v2 v2.1.9
+	github.com/soulteary/audit-kit/v2 v2.1.10
 	github.com/soulteary/cli-kit v1.9.4
 	github.com/soulteary/health-kit/v4 v4.0.11
 	github.com/soulteary/i18n-kit/v4 v4.0.9
