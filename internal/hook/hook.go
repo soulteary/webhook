@@ -1033,14 +1033,22 @@ type OrRule []Rules
 // Evaluate OrRule will return true if any of ChildRules evaluate to true
 func (r OrRule) Evaluate(req *Request) (bool, error) {
 	res := false
+	var parameterErr error
 
 	for _, v := range r {
 		rv, err := v.Evaluate(req)
 		if err != nil {
-			if !IsParameterNodeError(err) {
-				if !req.AllowSignatureErrors || (req.AllowSignatureErrors && !IsSignatureError(err)) {
-					return false, err
+			if IsParameterNodeError(err) {
+				// A branch that cannot resolve its parameter must not count as a
+				// match. If no other branch matches, return the lookup error so an
+				// enclosing not() fails closed.
+				if parameterErr == nil {
+					parameterErr = err
 				}
+				continue
+			}
+			if !req.AllowSignatureErrors || !IsSignatureError(err) {
+				return false, err
 			}
 		}
 
@@ -1050,7 +1058,11 @@ func (r OrRule) Evaluate(req *Request) (bool, error) {
 		}
 	}
 
-	return res, nil
+	if parameterErr != nil {
+		return false, parameterErr
+	}
+
+	return false, nil
 }
 
 // NotRule will evaluate to true if any and only if the ChildRule evaluates to false
@@ -1059,6 +1071,12 @@ type NotRule Rules
 // Evaluate NotRule will return true if and only if ChildRule evaluates to false
 func (r NotRule) Evaluate(req *Request) (bool, error) {
 	rv, err := Rules(r).Evaluate(req)
+	// A parameter that cannot be resolved is not a "false" sub-rule result:
+	// inverting the lookup error would turn it into "true" and let the hook
+	// fire when the parameter is absent. Fail closed instead.
+	if IsParameterNodeError(err) {
+		return false, err
+	}
 	return !rv, err
 }
 

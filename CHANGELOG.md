@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Security
+
+- Trigger rules with `not` no longer match when a referenced payload, query or header parameter is missing. The parameter lookup error was previously inverted into a match and the hook could execute. Negated rules now fail closed, and `or` reports the lookup error when no branch matched so `not(or(...))` is covered as well.
+
 ## 7.4.2 - 2026-12-05
 
 Update the dependencies used by rate limiting, health checks, tracing, metrics and audit logging. This version also decodes optional hook fields consistently and closes the directory event queue when its file watcher exits.

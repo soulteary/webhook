@@ -395,9 +395,10 @@ func evaluateTriggerRules(w http.ResponseWriter, matchedHook *hook.Hook, req *ho
 			_, _ = fmt.Fprint(w, "Error occurred while evaluating hook rules.")
 			return false, err
 		}
-		// 参数节点错误只记录日志，不阻止请求继续（可能是可选参数）
-		// 直接输出错误消息以匹配测试期望
+		// 参数节点错误只记录日志，不把错误返回给客户端（可能是可选参数），
+		// 但也不允许它把请求判定为已匹配。
 		logger.Debugf("[%s] %s", requestID, err.Error())
+		return false, nil
 	}
 
 	return ok, nil
