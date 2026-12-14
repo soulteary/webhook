@@ -100,6 +100,9 @@
   }
 }
 ```
+
+If the sub-rule cannot be evaluated because a parameter is missing, the *not rule* does not match. A parameter lookup failure is not treated as a `false` sub-rule result, so the hook fails closed.
+
 ## Multi-level
 ```json
 {
