@@ -4,11 +4,11 @@
 
 | Metric | Value |
 | --- | --- |
-| Total | 673 |
-| Passed | 666 |
+| Total | 674 |
+| Passed | 667 |
 | Failed | 0 |
 | Skipped | 7 |
-| Coverage | 90.16% |
+| Coverage | 90.18% |
 | Threshold | 0.00% |
 
 ### Packages
@@ -23,7 +23,7 @@
 | internal/doctor | pass | 32 | 0 | 82.64% |
 | internal/flags | pass | 69 | 0 | 96.23% |
 | internal/fn | pass | 5 | 0 | 88.46% |
-| internal/hook | pass | 77 | 0 | 92.09% |
+| internal/hook | pass | 77 | 0 | 92.21% |
 | internal/hooksdir | pass | 1 | 0 | 87.50% |
 | internal/i18n | pass | 12 | 0 | 92.65% |
 | internal/link | pass | 3 | 0 | 100.00% |
@@ -36,7 +36,7 @@
 | internal/platform | pass | 18 | 0 | 84.21% |
 | internal/rules | pass | 35 | 0 | 95.36% |
 | internal/security | pass | 12 | 0 | 88.68% |
-| internal/server | pass | 131 | 0 | 91.29% |
+| internal/server | pass | 132 | 0 | 91.29% |
 | internal/tracing | pass | 15 | 0 | 94.12% |
 | internal/version | pass | 2 | 0 | 100.00% |
 | test | pass | 15 | 0 | 80.95% |
