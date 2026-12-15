@@ -1,5 +1,11 @@
 # Migration Guide
 
+## Upgrade from 7.4.3 to 7.4.4
+
+Keep the current image variant and change its tag to 7.4.4. See the [release notes](../releases/7.4.4.md) for the trigger-rule security fix and dependency changes. Deployments that use `not` trigger rules should verify that requests omitting the referenced parameter are now rejected.
+
+If you are upgrading directly from 7.4.2, this release also includes the Go 1.27.5 toolchain and `golang.org/x/net` v0.64.0 update published in 7.4.3.
+
 ## Upgrade from 7.4.1 to 7.4.2
 
 Keep the current image variant and change its tag to 7.4.2. See the [release notes](../releases/7.4.2.md) for dependency and file watcher changes.
