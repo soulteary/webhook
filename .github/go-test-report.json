@@ -7,9 +7,9 @@
     "skipped": 7
   },
   "coverage": {
-    "covered_statements": 4149,
+    "covered_statements": 4148,
     "total_statements": 4601,
-    "percentage": 90.18,
+    "percentage": 90.15,
     "threshold": 0
   },
   "packages": [
@@ -123,7 +123,7 @@
       "status": "pass",
       "tests": 23,
       "failed": 0,
-      "coverage": 81.33
+      "coverage": 81
     },
     {
       "name": "internal/openapi",
