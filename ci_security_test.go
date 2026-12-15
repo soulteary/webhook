@@ -35,7 +35,7 @@ func TestSecurityWorkflowFailsClosed(t *testing.T) {
 	assert.NotContains(t, contents, "write-all")
 	assert.NotContains(t, contents, "@master")
 	assert.NotContains(t, contents, "-no-fail")
-	assert.Contains(t, contents, "govulncheck@ef4cb2f7cae47fe3e21fc596455f694951867b29")
+	assert.Contains(t, contents, "govulncheck@039e9e7ff8de846d324f0c5d818718b35cb10194")
 	assert.Contains(t, contents, "gosec@5eb1d104ef85ff2c905c877eb600e8c1dee33a22")
 }
 
@@ -51,8 +51,8 @@ func TestReleaseWorkflowPinsSupplyChainTools(t *testing.T) {
 	contents := string(data)
 
 	assert.Contains(t, contents, "syft-version: v1.57.2")
-	assert.Contains(t, contents, "cosign-release: v3.1.5")
-	assert.Contains(t, contents, "version: v2.20.3")
+	assert.Contains(t, contents, "cosign-release: v3.1.6")
+	assert.Contains(t, contents, "version: v2.20.6")
 	assert.Contains(t, contents, "actions/attest@")
 	assert.Contains(t, contents, "id-token: write")
 	assert.Contains(t, contents, "attestations: write")
