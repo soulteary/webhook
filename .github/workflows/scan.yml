@@ -32,15 +32,15 @@ jobs:
           go-version-file: go.mod
 
       - name: Vulnerability scan
-        # v1.1.4 predates Go 1.27 and panics while building SSA. Pin the first
-        # upstream revision tested against the Go 1.27 toolchain instead.
-        run: go run golang.org/x/vuln/cmd/govulncheck@ef4cb2f7cae47fe3e21fc596455f694951867b29 ./...
+        # Pin the verified upstream release commit (govulncheck v1.11.0) so the
+        # vulnerability scan stays reproducible.
+        run: go run golang.org/x/vuln/cmd/govulncheck@039e9e7ff8de846d324f0c5d818718b35cb10194 ./...
 
       - name: Security scan
         run: go run github.com/securego/gosec/v2/cmd/gosec@5eb1d104ef85ff2c905c877eb600e8c1dee33a22 -fmt sarif -out results.sarif -exclude=G204 ./...
 
       - name: Upload SARIF file
         if: always() && hashFiles('results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: results.sarif
