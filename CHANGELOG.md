@@ -2,9 +2,16 @@
 
 ## Unreleased
 
+## 7.4.4 - 2026-12-15
+
 ### Security
 
 - Trigger rules with `not` no longer match when a referenced payload, query or header parameter is missing. The parameter lookup error was previously inverted into a match and the hook could execute. Negated rules now fail closed, and `or` reports the lookup error when no branch matched so `not(or(...))` is covered as well.
+
+### Changed
+
+- Build with Go 1.27.5 and rebuild the container variants on Alpine 3.25.0.
+- Update Fiber to v3.8.0, the soulteary kit patch releases, `golang.org/x/net` v0.65.0, `golang.org/x/sys` v0.51.0 and `golang.org/x/text` v0.45.0, plus compatible transitive dependencies.
 
 ## 7.4.2 - 2026-12-05
 
