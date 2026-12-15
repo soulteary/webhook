@@ -727,6 +727,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#upgrade-from-743-to-744" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade from 7.4.3 to 7.4.4
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#upgrade-from-741-to-742" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1764,6 +1775,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#upgrade-from-743-to-744" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Upgrade from 7.4.3 to 7.4.4
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#upgrade-from-741-to-742" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2244,6 +2266,9 @@
 
 
 <h1 id="migration-guide">Migration Guide</h1>
+<h2 id="upgrade-from-743-to-744">Upgrade from 7.4.3 to 7.4.4</h2>
+<p>Keep the current image variant and change its tag to 7.4.4. See the <a href="../../releases/7.4.4/">release notes</a> for the trigger-rule security fix and dependency changes. Deployments that use <code>not</code> trigger rules should verify that requests omitting the referenced parameter are now rejected.</p>
+<p>If you are upgrading directly from 7.4.2, this release also includes the Go 1.27.5 toolchain and <code>golang.org/x/net</code> v0.64.0 update published in 7.4.3.</p>
 <h2 id="upgrade-from-741-to-742">Upgrade from 7.4.1 to 7.4.2</h2>
 <p>Keep the current image variant and change its tag to 7.4.2. See the <a href="../../releases/7.4.2/">release notes</a> for dependency and file watcher changes.</p>
 <h2 id="upgrade-from-734-to-740">Upgrade from 7.3.4 to 7.4.0</h2>
