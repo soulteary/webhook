@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 7.4.6 - 2026-12-30
+
+- Update the eleven shared Go kits on Go 1.27.5.
+- Update the Go report Actions, GoReleaser, Syft and Cosign alongside their workflow regression tests.
+
 ## 7.4.4 - 2026-12-15
 
 ### Security
