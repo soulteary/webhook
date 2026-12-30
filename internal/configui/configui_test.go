@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -500,8 +501,12 @@ func TestHandlerAPISaveSuccess(t *testing.T) {
 		t.Errorf("response missing ok path: %v", res)
 	}
 	target := filepath.Join(tmp, "my-hook.yaml")
-	if _, err := os.Stat(target); err != nil {
-		t.Errorf("file not created: %v", err)
+	info, err := os.Stat(target)
+	if err != nil {
+		t.Fatalf("file not created: %v", err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0600 {
+		t.Errorf("saved hook permissions = %04o, want 0600", info.Mode().Perm())
 	}
 	data, _ := os.ReadFile(target)
 	if !strings.Contains(string(data), "saved-hook") {

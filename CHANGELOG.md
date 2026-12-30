@@ -4,6 +4,8 @@
 
 ## 7.4.6 - 2026-12-30
 
+- Config UI now saves hook files with owner-only read and write access (0600). If a separate account reads these files, review its permissions before upgrading.
+
 - Update the eleven shared Go kits on Go 1.27.5.
 - Update the Go report Actions, GoReleaser, Syft and Cosign alongside their workflow regression tests.
 

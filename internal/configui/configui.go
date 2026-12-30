@@ -438,7 +438,7 @@ func runSave(w http.ResponseWriter, r *http.Request, writeDir string, saveToken 
 		writeJSONError(w, http.StatusInternalServerError, "failed to write file: "+err.Error())
 		return
 	}
-	if err := tmp.Chmod(0644); err != nil {
+	if err := tmp.Chmod(0600); err != nil {
 		_ = tmp.Close()
 		writeJSONError(w, http.StatusInternalServerError, "failed to set file mode: "+err.Error())
 		return
